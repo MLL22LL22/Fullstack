@@ -1,0 +1,306 @@
+.submit-page {
+  min-height: calc(100vh - 80px);
+  padding: 40px 0;
+  background-color: var(--light-gray);
+}
+
+.submit-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.submit-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  color: var(--primary-blue);
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.page-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-gray);
+  line-height: 1.6;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.complaint-form {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.form-section {
+  margin-bottom: 40px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--border-gray);
+}
+
+.form-section:last-of-type {
+  border-bottom: none;
+  margin-bottom: 30px;
+}
+
+.section-title {
+  font-size: 1.4rem;
+  color: var(--primary-blue);
+  margin-bottom: 25px;
+  font-weight: 600;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-label.required::after {
+  content: ' *';
+  color: var(--critical-red);
+}
+
+.file-input {
+  padding: 12px;
+  border: 2px dashed var(--border-gray);
+  background-color: #f8f9fa;
+}
+
+.file-help {
+  font-size: 12px;
+  color: var(--text-gray);
+  margin-top: 5px;
+}
+
+.anonymous-option {
+  background-color: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--primary-blue);
+  margin-bottom: 8px;
+}
+
+.checkbox-label input[type="checkbox"] {
+  display: none;
+}
+
+.checkbox-custom {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border-gray);
+  border-radius: 4px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkbox-custom {
+  background-color: var(--primary-blue);
+  border-color: var(--primary-blue);
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkbox-custom::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.anonymous-note {
+  font-size: 14px;
+  color: var(--text-gray);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.contact-fields {
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  padding-top: 20px;
+}
+
+/* Success Page Styles */
+.success-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 160px);
+}
+
+.success-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 60px 40px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  max-width: 600px;
+  width: 100%;
+}
+
+.success-icon {
+  color: var(--success-green);
+  margin-bottom: 30px;
+}
+
+.success-title {
+  font-size: 2rem;
+  color: var(--primary-blue);
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.success-message {
+  font-size: 1.1rem;
+  color: var(--text-gray);
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+.reference-number {
+  background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+  color: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin: 25px 0;
+  font-family: 'Courier New', monospace;
+}
+
+.success-note {
+  font-size: 1rem;
+  color: var(--text-gray);
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.success-actions {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .submit-page {
+    padding: 20px 0;
+  }
+
+  .page-title {
+    font-size: 2rem;
+  }
+
+  .page-subtitle {
+    font-size: 1rem;
+  }
+
+  .complaint-form {
+    padding: 30px 20px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .success-card {
+    padding: 40px 20px;
+    margin: 20px;
+  }
+
+  .success-title {
+    font-size: 1.6rem;
+  }
+
+  .reference-number {
+    font-size: 1.2rem;
+    padding: 15px;
+  }
+
+  .success-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .success-actions .btn {
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-title {
+    font-size: 1.8rem;
+  }
+
+  .complaint-form {
+    padding: 25px 15px;
+  }
+
+  .section-title {
+    font-size: 1.2rem;
+  }
+
+  .anonymous-option {
+    padding: 15px;
+  }
+
+  .success-card {
+    padding: 30px 15px;
+  }
+
+  .success-title {
+    font-size: 1.4rem;
+  }
+
+  .reference-number {
+    font-size: 1rem;
+    padding: 12px;
+    letter-spacing: 1px;
+  }
+}
