@@ -1,5 +1,5 @@
 .home-page {
-  min-height: calc(100vh - 80px);
+  min-height: 100vh;
 }
 
 /* ================= HERO SECTION ================= */
@@ -7,8 +7,8 @@
   background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
   color: var(--white);
   /* make the first blue part fill the viewport (accounting for header height) */
-  min-height: calc(100vh - 80px);
-  padding: 80px 0;
+  min-height: 100vh;
+  padding: 80px var(--space-lg);
 }
 
 .hero-section .container {
@@ -16,8 +16,8 @@
   grid-template-columns: 1.3fr 1.7fr;
   gap: 40px;
   align-items: center;
-  max-width: 1200px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   min-height: inherit;
 }
 
@@ -73,7 +73,7 @@
 
 /* ================= INFO / ABOUT SECTION ================= */
 .info-section {
-  padding: 60px 0;
+  padding: 60px var(--space-lg);
   background-color: var(--white);
 }
 
@@ -83,8 +83,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 60px;
   align-items: stretch;
-  max-width: 1300px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   padding: 1px;
 }
 
@@ -156,7 +156,7 @@
 
 /* ================= FEATURES SECTION ================= */
 .features-section {
-  padding: 80px 0;
+  padding: 80px var(--space-lg);
   background-color: var(--white);
 }
 
@@ -237,7 +237,7 @@
 
 /* ================= CATEGORIES SECTION ================= */
 .categories-section {
-  padding: 80px 0;
+  padding: 80px var(--space-lg);
   background-color: #f8f9fa;
 }
 
@@ -354,7 +354,7 @@
 .footer {
   background-color: var(--primary-blue);
   color: var(--white);
-  padding: 40px 0 20px;
+  padding: 40px var(--space-lg) 20px;
   margin-top: 60px;
 }
 
@@ -492,4 +492,11 @@
     flex-direction: column;
     gap: 20px;
   }
+}
+
+/* Make home page full screen */
+.home-page .container {
+  max-width: none;
+  padding: 0;
+  margin: 0;
 }

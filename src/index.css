@@ -1,3 +1,31 @@
+@import "tailwindcss";
+
+@config {
+  content: ["./src/**/*.{js,jsx,ts,tsx}"];
+  theme: {
+    extend: {
+      colors: {
+        primary-blue: #1A5276;
+        secondary-blue: #6EB8FF;
+        highlight-gold: #FFD100;
+        critical-red: #E53935;
+        success-green: #2E7D32;
+        white: #FFFFFF;
+        light-gray: #f5f5f5;
+        border-gray: #e0e0e0;
+        text-gray: #666;
+      };
+      spacing: {
+        xs: 8px;
+        sm: 12px;
+        md: 16px;
+        lg: 24px;
+        xl: 32px;
+      };
+    };
+  };
+}
+
 /* =========================
    Global Styles – BDU UCMS
 ========================= */

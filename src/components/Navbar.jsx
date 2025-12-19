@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import ProfileDropdown from './ProfileDropdown';
+import ProfileDropdown from './ProfileDropdown.jsx';
 import './Navbar.css';
 
 const Navbar = ({ user, onLogout, onToggleProfile, onToggleSettings }) => {

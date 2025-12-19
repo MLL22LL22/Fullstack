@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import SummaryCards from '../components/SummaryCards';
-import ComplaintTable from '../components/ComplaintTable';
+import SummaryCards from '../components/SummaryCards.jsx';
+import ComplaintTable from '../components/ComplaintTable.jsx';
 import './ComplainantDashboard.css';
 
 const ComplainantDashboard = ({ user }) => {

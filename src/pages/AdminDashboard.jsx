@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import SummaryCards from '../components/SummaryCards';
-import ComplaintTable from '../components/ComplaintTable';
+import SummaryCards from '../components/SummaryCards.jsx';
+import ComplaintTable from '../components/ComplaintTable.jsx';
 import './AdminDashboard.css';
 
 const AdminDashboard = ({ user }) => {

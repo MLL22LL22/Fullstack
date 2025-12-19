@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import ProfileSidebar from './components/ProfileSidebar';
-import SettingsSidebar from './components/SettingsSidebar';
-import HomePage from './pages/HomePage';
-import AuthPage from './pages/AuthPage';
-import ComplainantDashboard from './pages/ComplainantDashboard';
-import OfficerDashboard from './pages/OfficerDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import SubmitComplaintPage from './pages/SubmitComplaintPage';
-import TrackComplaintPage from './pages/TrackComplaintPage';
-import ComplaintDetailsPage from './pages/ComplaintDetailsPage';
+import Navbar from './components/Navbar.jsx';
+import ProfileSidebar from './components/ProfileSidebar.jsx';
+import SettingsSidebar from './components/SettingsSidebar.jsx';
+import HomePage from './pages/HomePage.jsx';
+import AuthPage from './pages/AuthPage.jsx';
+import ComplainantDashboard from './pages/ComplainantDashboard.jsx';
+import OfficerDashboard from './pages/OfficerDashboard.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
+import SubmitComplaintPage from './pages/SubmitComplaintPage.jsx';
+import TrackComplaintPage from './pages/TrackComplaintPage.jsx';
+import ComplaintDetailsPage from './pages/ComplaintDetailsPage.jsx';
 
 function App() {
   const [user, setUser] = useState(null);
