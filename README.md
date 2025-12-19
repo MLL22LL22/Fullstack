@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # University Complaint Management System (UCMS) - Frontend
 
 A comprehensive React-based frontend for Bahir Dar University's Complaint Management System. This application provides a clean, responsive interface for students, faculty, and staff to submit, track, and manage complaints efficiently.
@@ -185,3 +186,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ---
 
 **Note**: This is a frontend-only implementation with mock data. For production use, integrate with a backend API for real data management and authentication.
+=======
