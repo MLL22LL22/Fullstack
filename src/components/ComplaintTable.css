@@ -1,0 +1,258 @@
+.complaint-table-container {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.table-controls {
+  padding: 20px;
+  border-bottom: 1px solid var(--border-gray);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.search-control {
+  flex: 1;
+  min-width: 250px;
+}
+
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-gray);
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 40px;
+  border: 2px solid var(--border-gray);
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--secondary-blue);
+}
+
+.filter-controls {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.filter-select {
+  padding: 8px 12px;
+  border: 2px solid var(--border-gray);
+  border-radius: 6px;
+  font-size: 14px;
+  background: var(--white);
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--secondary-blue);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.complaint-table {
+  margin: 0;
+  box-shadow: none;
+}
+
+.complaint-table th {
+  background-color: var(--primary-blue);
+  color: var(--white);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  padding: 12px 10px;
+  white-space: nowrap;
+}
+
+.complaint-table td {
+  padding: 10px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-gray);
+  min-width: 100px;
+}
+
+.complaint-table tr:hover {
+  background-color: #f8f9fa;
+}
+
+.complaint-title-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.complaint-title-text {
+  font-weight: 500;
+  color: var(--primary-blue);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anonymous-user {
+  color: var(--text-gray);
+  font-style: italic;
+  font-size: 14px;
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.complaint-table td:nth-child(5),
+.complaint-table td:nth-child(6) {
+  min-width: 130px;
+}
+
+.complaint-table .badge {
+  min-width: 100px;
+  text-align: center;
+}
+
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.no-data-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  color: var(--text-gray);
+}
+
+.no-data-content svg {
+  opacity: 0.5;
+}
+
+.no-data-content p {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.table-footer {
+  padding: 15px 20px;
+  border-top: 1px solid var(--border-gray);
+  background-color: #f8f9fa;
+  text-align: center;
+}
+
+.results-count {
+  font-size: 14px;
+  color: var(--text-gray);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .table-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+
+  .search-control {
+    min-width: auto;
+  }
+
+  .filter-controls {
+    justify-content: space-between;
+  }
+
+  .filter-select {
+    flex: 1;
+  }
+
+  .complaint-table {
+    font-size: 14px;
+  }
+
+  .complaint-table th,
+  .complaint-table td {
+    padding: 12px 8px;
+  }
+
+  .complaint-title-text {
+    max-width: 150px;
+  }
+
+  .btn-small {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .table-controls {
+    padding: 15px;
+  }
+
+  .filter-controls {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .complaint-table {
+    font-size: 13px;
+  }
+
+  .complaint-table th,
+  .complaint-table td {
+    padding: 10px 6px;
+  }
+
+  .complaint-title-text {
+    max-width: 120px;
+  }
+
+  .complaint-title-cell {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .no-data {
+    padding: 40px 15px;
+  }
+
+  .table-footer {
+    padding: 12px 15px;
+  }
+}
+
+/* Table row highlighting for new complaints */
+.table-row-new {
+  background-color: #fff9e6 !important;
+}
+
+.table-row-new:hover {
+  background-color: #fff3cd !important;
+}
