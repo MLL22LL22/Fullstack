@@ -78,62 +78,139 @@ const AuthPage = ({ onLogin }) => {
     setLoading(true);
     setError('');
 
-    setTimeout(() => {
-      try {
-        let storedUsers = {};
+    try {
+      const username = (loginData.username || '').trim();
+      const password = loginData.password;
+
+      // If user entered an email, call backend login
+      if (username.includes('@')) {
         try {
-          const storedData = localStorage.getItem('ucms_users');
-          storedUsers = storedData ? JSON.parse(storedData) : {};
-        } catch (parseError) {
-          console.error('Error parsing stored users:', parseError);
-          storedUsers = {};
+          await backendLogin(username, password);
+        } catch (err) {
+          console.error('Login failed:', err);
+          setError(err.message || 'Login failed');
+        } finally {
+          setLoading(false);
         }
-
-        const allUsers = storedUsers;
-
-        let rawUsername = (loginData.username || '').trim();
-        let detectedRole = 'complainant';
-
-        if (rawUsername.endsWith('##')) {
-          rawUsername = rawUsername.slice(0, -2).trim();
-          detectedRole = 'admin';
-        } else if (rawUsername.endsWith('#')) {
-          rawUsername = rawUsername.slice(0, -1).trim();
-          detectedRole = 'officer';
-        }
-
-        const actualUsername = rawUsername;
-        console.log('Actual username:', actualUsername, 'Detected role:', detectedRole);
-
-        let user = allUsers[actualUsername] || allUsers[actualUsername.toLowerCase()];
-        if (!user) {
-          user = Object.values(allUsers).find(u => u.firstName && u.firstName.toLowerCase() === actualUsername.toLowerCase());
-        }
-
-        if (user && user.password === loginData.password) {
-          const finalRole = detectedRole;
-
-          onLogin({
-            id: user.id,
-            name: user.name,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email,
-            role: finalRole,
-            description: user.description || '',
-            photo: user.photo || null,
-            ...(user.category && { category: user.category })
-          });
-        } else {
-          setError('Invalid first name or password. Remember to add # for officers and ## for admins.');
-        }
-      } catch (err) {
-        console.error('Login error:', err);
-        setError('Login failed. Please try again.');
+        return;
       }
 
+      // Legacy localStorage-based login (fallback for first-name login)
+      setTimeout(() => {
+        try {
+          let storedUsers = {};
+          try {
+            const storedData = localStorage.getItem('ucms_users');
+            storedUsers = storedData ? JSON.parse(storedData) : {};
+          } catch (parseError) {
+            console.error('Error parsing stored users:', parseError);
+            storedUsers = {};
+          }
+
+          const allUsers = storedUsers;
+
+          let rawUsername = username;
+          let detectedRole = 'complainant';
+
+          if (rawUsername.endsWith('##')) {
+            rawUsername = rawUsername.slice(0, -2).trim();
+            detectedRole = 'admin';
+          } else if (rawUsername.endsWith('#')) {
+            rawUsername = rawUsername.slice(0, -1).trim();
+            detectedRole = 'officer';
+          }
+
+          const actualUsername = rawUsername;
+          console.log('Actual username:', actualUsername, 'Detected role:', detectedRole);
+
+          let user = allUsers[actualUsername] || allUsers[actualUsername.toLowerCase()];
+          if (!user) {
+            user = Object.values(allUsers).find(u => u.firstName && u.firstName.toLowerCase() === actualUsername.toLowerCase());
+          }
+
+          if (user && user.password === password) {
+            const finalRole = detectedRole;
+
+            onLogin({
+              id: user.id,
+              name: user.name,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              email: user.email,
+              role: finalRole,
+              description: user.description || '',
+              photo: user.photo || null,
+              ...(user.category && { category: user.category })
+            });
+          } else {
+            setError('Invalid first name or password. Remember to add # for officers and ## for admins.');
+          }
+        } catch (err) {
+          console.error('Login error:', err);
+          setError('Login failed. Please try again.');
+        }
+
+        setLoading(false);
+      }, 500);
+    } catch (err) {
+      console.error('Login error:', err);
+      setError('Login failed. Please try again.');
       setLoading(false);
-    }, 1000);
+    }
+  };
+
+  const mapRoleName = (roleName) => {
+    if (!roleName) return 'complainant';
+    switch (roleName.toUpperCase()) {
+      case 'ADMIN': return 'admin';
+      case 'STAFF': return 'officer';
+      case 'USER': return 'complainant';
+      default: return 'complainant';
+    }
+  };
+
+  const backendLogin = async (email, password) => {
+    try {
+      const res = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8080'}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const json = await res.json().catch(() => null);
+      if (!res.ok || (json && json.success === false)) {
+        const msg = (json && json.message) || 'Login failed';
+        throw new Error(msg);
+      }
+
+      const auth = (json && json.data) || json; // ApiResponse wraps data
+      if (!auth || !auth.token || !auth.user) throw new Error('Invalid login response');
+
+      // Store JWT for later API calls
+      localStorage.setItem('token', auth.token);
+
+      const userDto = auth.user;
+      const userObj = {
+        id: userDto.id,
+        name: `${userDto.firstName} ${userDto.lastName}`,
+        firstName: userDto.firstName,
+        lastName: userDto.lastName,
+        email: userDto.email,
+        role: mapRoleName(userDto.roleName),
+        description: '',
+        photo: null,
+        // keep backend DTO fields for convenience
+        ...userDto
+      };
+
+      // Persist small session
+      localStorage.setItem('ucms_user', JSON.stringify(userObj));
+      onLogin(userObj);
+
+      return userObj;
+    } catch (err) {
+      throw err;
+    }
   };
 
   const handleSignupSubmit = async (e) => {
@@ -143,60 +220,53 @@ const AuthPage = ({ onLogin }) => {
     setLoading(true);
     setError('');
 
-    setTimeout(() => {
-      try {
-        let existingUsers = {};
-        try {
-          const storedData = localStorage.getItem('ucms_users');
-          existingUsers = storedData ? JSON.parse(storedData) : {};
-        } catch (parseError) {
-          console.error('Error parsing stored users:', parseError);
-          existingUsers = {};
+    try {
+      const payload = {
+        firstName: signupData.firstName,
+        lastName: signupData.lastName,
+        email: signupData.email,
+        password: signupData.password
+      };
+
+      const res = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8080'}/api/v1/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const json = await res.json().catch(() => null);
+
+      if (!res.ok || (json && json.success === false)) {
+        // Prefer field validation errors if present
+        if (json && json.data && typeof json.data === 'object') {
+          const firstErr = Object.values(json.data)[0];
+          setError(firstErr || json.message || 'Registration failed');
+        } else {
+          setError((json && json.message) || 'Registration failed');
         }
-
-        if (existingUsers[signupData.firstName]) {
-          setError('A user with this first name already exists');
-          setLoading(false);
-          return;
-        }
-
-        const newUser = {
-          id: Date.now(),
-          name: `${signupData.firstName} ${signupData.lastName}`,
-          firstName: signupData.firstName,
-          lastName: signupData.lastName,
-          email: signupData.email,
-          role: 'complainant',
-          password: signupData.password,
-          description: '',
-          photo: null
-        };
-
-        existingUsers[signupData.firstName] = newUser;
-        localStorage.setItem('ucms_users', JSON.stringify(existingUsers));
-
-        // Update user options for autocomplete
-        setUserOptions(prev => [...prev, signupData.firstName]);
-
-        console.log('User registered successfully:', signupData.firstName);
-
-        // Switch to login tab after successful signup
-        setActiveTab('login');
-        setSignupData({
-          firstName: '',
-          lastName: '',
-          email: '',
-          password: '',
-          confirmPassword: ''
-        });
-        setError('Account created successfully! Please log in.');
-      } catch (err) {
-        console.error('Signup error:', err);
-        setError('Registration failed. Please try again.');
+        return;
       }
+
+      // Success: auto-login using the provided credentials
+      try {
+        await backendLogin(signupData.email, signupData.password);
+        // backendLogin calls onLogin and persists session
+      } catch (loginErr) {
+        // If auto-login fails, fall back to showing success and asking user to login
+        console.error('Auto-login failed:', loginErr);
+        setActiveTab('login');
+        setError('Account created successfully! Please log in.');
+        return;
+      }
+
+    } catch (err) {
+      console.error('Signup error:', err);
+      setError('Registration failed. Please try again.');
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
+
 
   return (
     <div className="auth-page">

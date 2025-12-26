@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './SubmitComplaintPage.css';
+import { submitComplaint } from '../api/complaintApi';
 
 const SubmitComplaintPage = () => {
   const navigate = useNavigate();
@@ -27,8 +28,6 @@ const SubmitComplaintPage = () => {
     'Other'
   ];
 
-
-
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData({
@@ -45,56 +44,52 @@ const SubmitComplaintPage = () => {
     });
   };
 
-  const generateReferenceNumber = () => {
-    const prefix = 'UCMS';
-    const timestamp = Date.now().toString().slice(-6);
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    return `${prefix}-${timestamp}-${random}`;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      const refNumber = generateReferenceNumber();
-      setReferenceNumber(refNumber);
+    try {
+      const fd = new FormData();
+      fd.append('title', formData.title);
+      fd.append('description', formData.description);
+      fd.append('isAnonymous', formData.isAnonymous ? 'true' : 'false');
+      
+      // FIX: Using ID '1' as seen in your DB setup (image_c22cc5.png)
+      fd.append('organizationalUnitId', '1'); 
+      fd.append('categoryId', '1');
 
-      // Create complaint object
-      const complaint = {
-        id: refNumber, // Use refNumber as id for simplicity
-        referenceNumber: refNumber,
-        title: formData.title,
-        category: formData.category,
-        department: formData.category, // Map category to department
-        description: formData.description,
-        submittedDate: new Date().toISOString(),
-        status: 'Submitted',
-        isAnonymous: formData.isAnonymous,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        attachments: formData.attachments.map(file => file.name), // Store only filenames
-        timeline: [
-          {
-            status: 'Submitted',
-            date: new Date().toLocaleDateString(),
-            message: 'Complaint submitted successfully',
-            officer: 'System'
+      // Attach the logged-in user id when not anonymous
+      if (!formData.isAnonymous) {
+        try {
+          const storedUser = JSON.parse(localStorage.getItem('ucms_user') || 'null');
+          if (storedUser && storedUser.id) {
+            fd.append('userId', String(storedUser.id));
           }
-        ],
-        comments: []
-      };
+        } catch (err) {
+          console.warn('Could not read stored user for complaint submission', err);
+        }
+      }
 
-      // Store in localStorage
-      const stored = JSON.parse(localStorage.getItem('ucms_complaints') || '{}');
-      stored[refNumber] = complaint;
-      localStorage.setItem('ucms_complaints', JSON.stringify(stored));
+      formData.attachments.forEach((file) => fd.append('files', file));
 
-      setSubmitted(true);
+      const response = await submitComplaint(fd);
+      
+      if (response && (response.data || response.reference_number)) {
+        // Handle different possible response structures
+        const ref = response.data?.referenceNumber || response.reference_number || '';
+        setReferenceNumber(ref);
+        setSubmitted(true);
+      } else {
+        throw new Error('Unexpected response format from server');
+      }
+    } catch (err) {
+      console.error('Submission Error:', err);
+      // Display the specific error message from the backend (image_278b7d.png)
+      const backendMessage = err.message || 'Unknown error';
+      alert('Failed to submit complaint: ' + backendMessage);
+    } finally {
       setLoading(false);
-    }, 2000);
+    }
   };
 
   if (submitted) {
@@ -109,39 +104,13 @@ const SubmitComplaintPage = () => {
                 </svg>
               </div>
               <h1 className="success-title">Complaint Submitted Successfully!</h1>
-              <p className="success-message">
-                Your complaint has been received and assigned the reference number:
-              </p>
-              <div className="reference-number">
-                {referenceNumber}
-              </div>
-              <p className="success-note">
-                Please save this reference number to track your complaint status. 
-                You will receive updates via email if you provided your contact information.
-              </p>
+              <p className="success-message">Your reference number is:</p>
+              <div className="reference-number">{referenceNumber}</div>
               <div className="success-actions">
-                <button 
-                  className="btn btn-primary"
-                  onClick={() => navigate(`/track-complaint?ref=${referenceNumber}`)}
-                >
+                <button className="btn btn-primary" onClick={() => navigate(`/track-complaint?ref=${referenceNumber}`)}>
                   Track This Complaint
                 </button>
-                <button 
-                  className="btn btn-outline"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setFormData({
-                      title: '',
-                      category: '',
-                      description: '',
-                      isAnonymous: false,
-                      name: '',
-                      email: '',
-                      phone: '',
-                      attachments: []
-                    });
-                  }}
-                >
+                <button className="btn btn-outline" onClick={() => setSubmitted(false)}>
                   Submit Another
                 </button>
               </div>
@@ -158,155 +127,52 @@ const SubmitComplaintPage = () => {
         <div className="submit-container">
           <div className="submit-header">
             <h1 className="page-title">Submit a Complaint</h1>
-            <p className="page-subtitle">
-              Help us improve Bahir Dar University by reporting your concerns. 
-              All complaints are taken seriously and will be addressed promptly.
-            </p>
+            <p className="page-subtitle">Help us improve Bahir Dar University by reporting your concerns.</p>
           </div>
 
           <form className="complaint-form" onSubmit={handleSubmit}>
             <div className="form-section">
               <h2 className="section-title">Complaint Details</h2>
-              
               <div className="form-group">
-                <label htmlFor="title" className="form-label required">
-                  Complaint Title
-                </label>
-                <input
-                  type="text"
-                  id="title"
-                  name="title"
-                  className="form-input"
-                  value={formData.title}
-                  onChange={handleChange}
-                  placeholder="Brief description of your complaint"
-                  required
-                />
+                <label className="form-label required">Title</label>
+                <input type="text" name="title" className="form-input" value={formData.title} onChange={handleChange} required />
               </div>
-
               <div className="form-group">
-                <label htmlFor="category" className="form-label required">
-                  Category
-                </label>
-                <select
-                  id="category"
-                  name="category"
-                  className="form-select"
-                  value={formData.category}
-                  onChange={handleChange}
-                  required
-                >
+                <label className="form-label required">Category</label>
+                <select name="category" className="form-select" value={formData.category} onChange={handleChange} required>
                   <option value="">Select a category</option>
-                  {categories.map(category => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
+                  {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                 </select>
               </div>
-
               <div className="form-group">
-                <label htmlFor="description" className="form-label required">
-                  Detailed Description
-                </label>
-                <textarea
-                  id="description"
-                  name="description"
-                  className="form-textarea"
-                  value={formData.description}
-                  onChange={handleChange}
-                  placeholder="Please provide a detailed description of your complaint, including any relevant dates, locations, and circumstances..."
-                  rows="6"
-                  required
-                />
+                <label className="form-label required">Description</label>
+                <textarea name="description" className="form-textarea" value={formData.description} onChange={handleChange} rows="5" required />
               </div>
-
               <div className="form-group">
-                <label htmlFor="attachments" className="form-label">
-                  Attachments (Optional)
-                </label>
-                <input
-                  type="file"
-                  id="attachments"
-                  name="attachments"
-                  className="form-input file-input"
-                  onChange={handleFileChange}
-                  multiple
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                />
-                <div className="file-help">
-                  Supported formats: PDF, DOC, DOCX, JPG, PNG (Max 5MB each)
-                </div>
+                <label className="form-label">Attachments</label>
+                <input type="file" className="form-input" onChange={handleFileChange} multiple />
               </div>
             </div>
 
             <div className="form-section">
               <h2 className="section-title">Contact Information</h2>
-              
               <div className="anonymous-option">
                 <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    name="isAnonymous"
-                    checked={formData.isAnonymous}
-                    onChange={handleChange}
-                  />
-                  <span className="checkbox-custom"></span>
+                  <input type="checkbox" name="isAnonymous" checked={formData.isAnonymous} onChange={handleChange} />
                   Submit anonymously
                 </label>
-                <p className="anonymous-note">
-                  Anonymous complaints will still be processed, but we won't be able to contact you for updates or clarifications.
-                </p>
               </div>
 
               {!formData.isAnonymous && (
                 <div className="contact-fields">
                   <div className="form-group">
-                    <label htmlFor="name" className="form-label required">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      className="form-input"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="Your full name"
-                      required={!formData.isAnonymous}
-                    />
+                    <label className="form-label required">Full Name</label>
+                    <input type="text" name="name" className="form-input" value={formData.name} onChange={handleChange} required />
                   </div>
-
                   <div className="form-row">
                     <div className="form-group">
-                      <label htmlFor="email" className="form-label required">
-                        Email Address
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        className="form-input"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="your.email@bdu.edu.et"
-                        required={!formData.isAnonymous}
-                      />
-                    </div>
-
-                    <div className="form-group">
-                      <label htmlFor="phone" className="form-label">
-                        Phone Number (Optional)
-                      </label>
-                      <input
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        className="form-input"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        placeholder="+251 9XX XXX XXX"
-                      />
+                      <label className="form-label required">Email</label>
+                      <input type="email" name="email" className="form-input" value={formData.email} onChange={handleChange} required />
                     </div>
                   </div>
                 </div>
@@ -314,19 +180,8 @@ const SubmitComplaintPage = () => {
             </div>
 
             <div className="form-actions">
-              <button 
-                type="submit" 
-                className="btn btn-primary btn-large"
-                disabled={loading}
-              >
+              <button type="submit" className="btn btn-primary btn-large" disabled={loading}>
                 {loading ? 'Submitting...' : 'Submit Complaint'}
-              </button>
-              <button 
-                type="button" 
-                className="btn btn-outline btn-large"
-                onClick={() => navigate('/')}
-              >
-                Cancel
               </button>
             </div>
           </form>

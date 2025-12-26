@@ -11,6 +11,7 @@ import AdminDashboard from './pages/AdminDashboard.jsx';
 import SubmitComplaintPage from './pages/SubmitComplaintPage.jsx';
 import TrackComplaintPage from './pages/TrackComplaintPage.jsx';
 import ComplaintDetailsPage from './pages/ComplaintDetailsPage.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -80,19 +81,19 @@ function App() {
           
           {/* Protected Routes */}
           <Route path="/complainant-dashboard" element={
-            user && user.role === 'complainant' ? 
-            <ComplainantDashboard user={user} /> : 
-            <Navigate to="/login" />
+            <ProtectedRoute allowedRoles={["complainant"]}>
+              <ComplainantDashboard user={user} />
+            </ProtectedRoute>
           } />
           <Route path="/officer-dashboard" element={
-            user && user.role === 'officer' ? 
-            <OfficerDashboard user={user} /> : 
-            <Navigate to="/login" />
+            <ProtectedRoute allowedRoles={["officer"]}>
+              <OfficerDashboard user={user} />
+            </ProtectedRoute>
           } />
           <Route path="/admin-dashboard" element={
-            user && user.role === 'admin' ? 
-            <AdminDashboard user={user} /> : 
-            <Navigate to="/login" />
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminDashboard user={user} />
+            </ProtectedRoute>
           } />
         </Routes>
         

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import './TrackComplaintPage.css';
+import { getComplaintByReference } from '../api/complaintApi';
 
 const TrackComplaintPage = () => {
   const [searchParams] = useSearchParams();
@@ -9,14 +10,7 @@ const TrackComplaintPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (searchParams.get('ref')) {
-      setReferenceNumber(searchParams.get('ref'));
-      handleSearch(searchParams.get('ref'));
-    }
-  }, []);
-
-  const handleSearch = (ref) => {
+  const fetchByReference = React.useCallback(async (ref) => {
     const lookupRef = (ref || referenceNumber || '').trim();
     if (!lookupRef) {
       setError('Please enter a reference number');
@@ -26,56 +20,57 @@ const TrackComplaintPage = () => {
     setLoading(true);
     setError('');
 
-    setTimeout(() => {
-      try {
-        const stored = JSON.parse(localStorage.getItem('ucms_complaints') || '{}');
-        const foundComplaint = stored[lookupRef] || null;
-        if (foundComplaint) {
-          setComplaint(foundComplaint);
-          setError('');
-        } else {
-          setComplaint(null);
-          setError('Complaint not found. Please check your reference number and try again.');
-        }
-      } catch (err) {
+    try {
+      const response = await getComplaintByReference(lookupRef);
+      if (response && response.data) {
+        setComplaint(response.data);
+        setError('');
+      } else {
         setComplaint(null);
-        setError('Error reading complaints data');
+        setError('Complaint not found. Please check your reference number.');
       }
+    } catch (err) {
+      console.error(err);
+      setComplaint(null);
+      setError('Error fetching complaint: ' + (err.message || 'Unknown error'));
+    } finally {
       setLoading(false);
-    }, 500);
-  };
+    }
+  }, [referenceNumber]);
+
+  useEffect(() => {
+    const ref = searchParams.get('ref');
+    if (ref) {
+      setReferenceNumber(ref);
+      fetchByReference(ref);
+    }
+  }, [searchParams, fetchByReference]);
+
+  const handleSearch = () => fetchByReference();
 
   const getStatusColor = (status) => {
+    if (!status) return 'status-pending';
     switch (status.toLowerCase()) {
       case 'submitted':
-      case 'pending':
-        return 'status-pending';
+      case 'pending': return 'status-pending';
       case 'under review':
-      case 'in progress':
-        return 'status-progress';
-      case 'resolved':
-        return 'status-resolved';
-      case 'rejected':
-        return 'status-rejected';
-      default:
-        return 'status-pending';
+      case 'in progress': return 'status-progress';
+      case 'resolved': return 'status-resolved';
+      case 'rejected': return 'status-rejected';
+      default: return 'status-pending';
     }
   };
 
   const getStatusBadge = (status) => {
+    if (!status) return 'badge-pending';
     switch (status.toLowerCase()) {
       case 'submitted':
-      case 'pending':
-        return 'badge-pending';
+      case 'pending': return 'badge-pending';
       case 'under review':
-      case 'in progress':
-        return 'badge-progress';
-      case 'resolved':
-        return 'badge-resolved';
-      case 'rejected':
-        return 'badge-rejected';
-      default:
-        return 'badge-pending';
+      case 'in progress': return 'badge-progress';
+      case 'resolved': return 'badge-resolved';
+      case 'rejected': return 'badge-rejected';
+      default: return 'badge-pending';
     }
   };
 
@@ -85,7 +80,7 @@ const TrackComplaintPage = () => {
         <div className="track-header">
           <h1 className="page-title">Track Your Complaint</h1>
           <p className="page-subtitle">
-            Enter your reference number to check the status and progress of your complaint.
+            Enter your reference number to check the status of your complaint.
           </p>
         </div>
 
@@ -93,9 +88,7 @@ const TrackComplaintPage = () => {
           <div className="search-card">
             <div className="search-form">
               <div className="form-group">
-                <label htmlFor="referenceNumber" className="form-label">
-                  Reference Number
-                </label>
+                <label htmlFor="referenceNumber" className="form-label">Reference Number</label>
                 <div className="search-input-group">
                   <input
                     type="text"
@@ -103,7 +96,7 @@ const TrackComplaintPage = () => {
                     className="form-input search-input"
                     value={referenceNumber}
                     onChange={(e) => setReferenceNumber(e.target.value)}
-                    placeholder="Enter your reference number (e.g., UCMS-123456-001)"
+                    placeholder="e.g., UCMS-2025-001"
                     onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                   />
                   <button 
@@ -126,8 +119,6 @@ const TrackComplaintPage = () => {
                 {error}
               </div>
             )}
-
-            {/* demo references removed; use real complaints stored in localStorage */}
           </div>
         </div>
 
@@ -137,17 +128,10 @@ const TrackComplaintPage = () => {
               <div className="complaint-info">
                 <h2 className="complaint-title">{complaint.title}</h2>
                 <div className="complaint-meta">
+                  <span className="meta-item"><strong>Reference:</strong> {complaint.referenceNumber}</span>
+                  <span className="meta-item"><strong>Category:</strong> {complaint.categoryName || complaint.category}</span>
                   <span className="meta-item">
-                    <strong>Reference:</strong> {complaint.referenceNumber}
-                  </span>
-                  <span className="meta-item">
-                    <strong>Category:</strong> {complaint.category}
-                  </span>
-                  <span className="meta-item">
-                    <strong>Department:</strong> {complaint.department}
-                  </span>
-                  <span className="meta-item">
-                    <strong>Submitted:</strong> {new Date(complaint.submittedDate).toLocaleDateString()}
+                    <strong>Submitted:</strong> {complaint.createdAt ? new Date(complaint.createdAt).toLocaleDateString() : 'N/A'}
                   </span>
                 </div>
               </div>
@@ -167,27 +151,28 @@ const TrackComplaintPage = () => {
               <div className="complaint-timeline">
                 <h3>Progress Timeline</h3>
                 <div className="timeline">
-                  {complaint.timeline.map((item, index) => (
-                    <div key={index} className="timeline-item">
-                      <div className={`timeline-marker ${getStatusColor(item.status)}`}>
-                        <div className="timeline-dot"></div>
-                      </div>
-                      <div className="timeline-content">
-                        <div className="timeline-header">
-                          <span className={`timeline-status ${getStatusColor(item.status)}`}>
-                            {item.status}
-                          </span>
-                          <span className="timeline-date">{item.date}</span>
+                  {complaint.timeline?.length > 0 ? (
+                    complaint.timeline.map((item, index) => (
+                      <div key={index} className="timeline-item">
+                        <div className={`timeline-marker ${getStatusColor(item.status)}`}>
+                          <div className="timeline-dot"></div>
                         </div>
-                        <p className="timeline-message">{item.message}</p>
-                        <span className="timeline-officer">By: {item.officer}</span>
+                        <div className="timeline-content">
+                          <div className="timeline-header">
+                            <span className={`timeline-status ${getStatusColor(item.status)}`}>{item.status}</span>
+                            <span className="timeline-date">{item.date}</span>
+                          </div>
+                          <p className="timeline-message">{item.message}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  ) : (
+                    <p className="no-data">No progress updates yet.</p>
+                  )}
                 </div>
               </div>
 
-              {complaint.comments && complaint.comments.length > 0 && (
+              {complaint.comments?.length > 0 && (
                 <div className="complaint-comments">
                   <h3>Officer Comments</h3>
                   <div className="comments-list">

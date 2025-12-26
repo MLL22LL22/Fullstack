@@ -44,7 +44,7 @@ const Navbar = ({ user, onLogout, onToggleProfile, onToggleSettings }) => {
       case 'officer':
         return (
           <>
-            <Link to="/officer-dashboard" className="nav-link">My Complaints</Link>
+            <Link to="/officer-dashboard" className="nav-link">Review Complaints</Link>
             <ProfileDropdown user={user} onLogout={handleLogout} onToggleProfile={onToggleProfile} onToggleSettings={onToggleSettings} />
           </>
         );
@@ -52,6 +52,7 @@ const Navbar = ({ user, onLogout, onToggleProfile, onToggleSettings }) => {
         return (
           <>
             <Link to="/admin-dashboard" className="nav-link">All Complaints</Link>
+            <Link to="/admin/users" className="nav-link">Manage Users</Link>
             <ProfileDropdown user={user} onLogout={handleLogout} onToggleProfile={onToggleProfile} onToggleSettings={onToggleSettings} />
           </>
         );
